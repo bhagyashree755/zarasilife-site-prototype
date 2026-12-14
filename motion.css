@@ -1,0 +1,165 @@
+/* ZarasiLife prototype v3: motion layer. Layout, fonts and palette live in style.css and are unchanged.
+   Everything that animates sits inside prefers-reduced-motion:no-preference, so reduced-motion
+   visitors (and anyone without JS) get exactly the static v2 page. */
+
+/* ---------- structure that is always present (no motion) ---------- */
+.h-hero .vis{background:#3a2620;isolation:isolate}
+.h-hero .vis .bg{position:absolute;inset:0;background:url(assets/img/hero-bookshelf.jpg) center/cover;z-index:0}
+.h-hero .vis::before{z-index:1}
+.h-hero .vis .glow{position:absolute;inset:0;z-index:1;pointer-events:none;mix-blend-mode:screen;opacity:.7;
+  background:radial-gradient(ellipse 38% 46% at 88% 20%,rgba(255,190,110,.45),transparent 70%),radial-gradient(ellipse 30% 34% at 66% 6%,rgba(255,170,90,.2),transparent 70%)}
+.h-hero .portrait{z-index:2}
+.h-hero .motes{display:none}
+.h-hero .checklist{z-index:4}
+.checklist .ck{display:inline-block}
+.quote .brush{position:absolute;left:54px;bottom:41px;width:56%;height:12px;overflow:visible;pointer-events:none}
+.nav{background:none;backdrop-filter:none;border-bottom-color:transparent}
+.nav::before{content:"";position:absolute;inset:0;z-index:-1;background:rgba(250,243,238,.97);border-bottom:1px solid var(--line)}
+.link-u::after{display:inline-block;white-space:pre}
+
+@media (prefers-reduced-motion:no-preference){
+
+/* ===== 1. Page load: soft fade, hero choreography ===== */
+html:not(.vt) body{animation:pagein .5s ease both}
+@keyframes pagein{from{opacity:0}to{opacity:1}}
+@keyframes rise{from{opacity:0;translate:0 16px;filter:blur(3px)}to{opacity:1;translate:0 0;filter:blur(0)}}
+@keyframes fadein{from{opacity:0}to{opacity:1}}
+@keyframes draw{0%{stroke-dashoffset:1;opacity:0}6%{opacity:1}100%{stroke-dashoffset:0;opacity:1}}
+.uline svg path,.quote .brush path{stroke-dasharray:1;stroke-dashoffset:0}
+
+.h-hero .txt .eyebrow{animation:rise .8s cubic-bezier(.2,.7,.2,1) .1s both}
+.h-hero h1 .w{display:inline-block;animation:rise .85s cubic-bezier(.2,.7,.2,1) calc(.25s + var(--i)*.075s) both}
+.h-hero .uline svg path{animation:draw 1.15s cubic-bezier(.45,.1,.2,1) 1.25s both}
+.h-hero .intro{animation:rise .9s cubic-bezier(.2,.7,.2,1) 1.1s both}
+.h-hero .btn-row{animation:rise .9s cubic-bezier(.2,.7,.2,1) 1.3s both}
+.h-hero .vis .bg{animation:bgin 2.4s cubic-bezier(.2,.6,.2,1) both;scale:1.12;transform:translate3d(var(--bx,0px),var(--by,0px),0)}
+@keyframes bgin{from{scale:1.22;opacity:.4}to{scale:1.12;opacity:1}}
+.h-hero .portrait{animation:portin 1.3s cubic-bezier(.2,.7,.2,1) .55s both;transform:translate3d(var(--px,0px),var(--py,0px),0)}
+@keyframes portin{from{opacity:0;translate:0 26px}to{opacity:1;translate:0 0}}
+.h-hero .checklist{translate:var(--cx,0px) var(--cy,0px)}
+
+/* handwriting: each word is written left to right, then its tick pops */
+.checklist .wr{display:inline-block;animation:write .62s cubic-bezier(.4,.1,.3,1) calc(1.55s + var(--i)*.62s) both;clip-path:inset(-.3em 0 -.4em 0)}
+@keyframes write{from{clip-path:inset(-.3em 100% -.4em 0);opacity:.2}to{clip-path:inset(-.3em 0 -.4em 0);opacity:1}}
+.checklist .ck{animation:pop .5s cubic-bezier(.3,1.6,.5,1) calc(1.55s + var(--i)*.62s + .5s) both}
+@keyframes pop{0%{opacity:0;scale:.2;rotate:-25deg}60%{opacity:1;scale:1.35;rotate:6deg}100%{opacity:1;scale:1;rotate:0deg}}
+.checklist .more .wr{animation-duration:.9s}
+.checklist .cyc{font-size:.8em;opacity:0;margin-top:2px;padding-left:10px;transition:opacity .6s ease,translate .6s ease;translate:0 4px;color:#F6D9B8;list-style:none}
+.checklist .cyc.on{opacity:.95;translate:0 0}
+
+/* warm lamp glow */
+.h-hero .vis .glow{animation:lamp 8s ease-in-out infinite}
+@keyframes lamp{0%,100%{opacity:.62}14%{opacity:.84}27%{opacity:.7}43%{opacity:.95}58%{opacity:.66}74%{opacity:.88}88%{opacity:.72}}
+
+/* dust motes: twelve at most, a handful on phones */
+.h-hero .motes{display:block;position:absolute;inset:0;z-index:3;pointer-events:none;overflow:hidden}
+.h-hero .motes i{position:absolute;left:var(--x);bottom:-12px;width:var(--s);height:var(--s);border-radius:50%;opacity:0;
+  background:radial-gradient(circle,rgba(255,228,176,.95) 0,rgba(255,205,140,.55) 45%,rgba(255,200,130,0) 72%);
+  animation:mote var(--t) linear var(--d) infinite}
+@keyframes mote{0%{translate:0 0;opacity:0}12%{opacity:var(--o)}80%{opacity:var(--o)}100%{translate:var(--dx) -540px;opacity:0}}
+@media (max-width:639px){.h-hero .motes i:nth-child(n+7){display:none}}
+.h-hero.is-paused .glow,.h-hero.is-paused .motes i,.ai.is-paused li::after{animation-play-state:paused}
+
+/* inner pages (not Zarasi Digital): a quiet staggered entrance */
+body:not(.digital) .hero .wrap>div>*{animation:rise .85s cubic-bezier(.2,.7,.2,1) calc(.1s + var(--k,0)*.09s) both}
+body:not(.digital) .hero .wrap>div>*:nth-child(2){--k:1}
+body:not(.digital) .hero .wrap>div>*:nth-child(3){--k:2}
+body:not(.digital) .hero .wrap>div>*:nth-child(4){--k:3}
+body:not(.digital) .hero .wrap>div>*:nth-child(5){--k:4}
+body:not(.digital) .hero .arch{animation:portin 1.1s cubic-bezier(.2,.7,.2,1) .3s both}
+
+/* ===== 2. Scroll reveals (classes added by motion.js, only below the fold) ===== */
+.js .rv{opacity:0;translate:0 24px;transition:opacity .9s cubic-bezier(.2,.7,.2,1) var(--d,0ms),translate .9s cubic-bezier(.2,.7,.2,1) var(--d,0ms)}
+.js .rv.in{opacity:1;translate:0 0}
+.js .story2 .ph-img.rv{translate:0 0;scale:1.04;transition:opacity 1.4s ease,scale 1.8s cubic-bezier(.2,.7,.2,1)}
+.js .story2 .ph-img.rv.in{scale:1}
+.digital .rv{translate:0 10px;transition-duration:.6s}
+
+/* ===== 3. Universe cards, other cards ===== */
+.ucard{transition:transform .5s cubic-bezier(.2,.7,.2,1),box-shadow .5s ease;transform:perspective(900px) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg)) translateY(var(--lift,0px));will-change:transform}
+.ucard:hover,.ucard:focus-visible{--lift:-7px;box-shadow:0 18px 34px rgba(74,27,46,.18);transform:perspective(900px) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg)) translateY(var(--lift,0px))}
+.ucard img{transition:transform 1.1s cubic-bezier(.2,.7,.2,1)}
+.ucard:hover img{transform:scale(1.08)}
+.ucard .go{transition:transform .4s cubic-bezier(.2,.7,.2,1)}
+.ucard:hover .go{transform:translateX(6px)}
+.link-u::after{transition:transform .35s cubic-bezier(.2,.7,.2,1)}
+.link-u:hover::after{transform:translateX(5px)}
+.card,.door{transition:transform .45s cubic-bezier(.2,.7,.2,1),box-shadow .45s ease,border-color .3s}
+body:not(.digital) .card:hover,body:not(.digital) .door:hover{transform:translateY(-4px);box-shadow:0 14px 28px rgba(74,27,46,.12)}
+.digital .card:hover{border-color:#B9B2AA}
+.fitem img{transition:filter .6s ease}
+.fitem:hover img{filter:saturate(1.15) brightness(1.04)}
+
+/* ===== 4. AI strip: threads that draw themselves, with a light travelling along them ===== */
+.js .ai li{border-left:0;position:relative;padding-left:16px}
+.js .ai li::before{content:"";position:absolute;left:0;top:0;bottom:0;width:2px;background:var(--copper);transform-origin:top;scale:1 0;transition:scale 1.1s cubic-bezier(.4,.1,.2,1) calc(.25s + var(--n,0)*.2s)}
+.js .ai.in li::before{scale:1 1}
+.js .ai li:nth-child(2){--n:1}.js .ai li:nth-child(3){--n:2}.js .ai li:nth-child(4){--n:3}
+.ai li::after{content:"";position:absolute;left:-1px;top:0;width:4px;height:26px;border-radius:2px;opacity:0;
+  background:linear-gradient(180deg,rgba(255,226,180,0),rgba(255,214,150,.95),rgba(255,226,180,0))}
+.js .ai.in li::after{animation:thread 4.8s ease-in-out calc(1.6s + var(--n,0)*.9s) infinite}
+@keyframes thread{0%{translate:0 -10px;opacity:0}12%{opacity:1}55%{opacity:1}70%{translate:0 calc(100% + 30px);opacity:0}100%{translate:0 calc(100% + 30px);opacity:0}}
+.js .ai h2{background:linear-gradient(100deg,var(--plum) 0,var(--plum) 42%,#A9605F 50%,var(--plum) 58%,var(--plum) 100%);background-size:300% 100%;background-position:100% 0;-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+.js .ai.in h2{animation:sheen 2.6s cubic-bezier(.4,.1,.3,1) .5s both}
+@keyframes sheen{from{background-position:100% 0}to{background-position:0 0}}
+
+/* ===== 5. Quote: fades in, ink-brush underline draws slowly ===== */
+.js .quote .brush path{stroke-dashoffset:1;transition:stroke-dashoffset 2.6s cubic-bezier(.45,.1,.2,1) .9s}
+.js .quote.in .brush path{stroke-dashoffset:0}
+.js .quote::before{transition:opacity 1.2s ease .3s,scale 1.2s cubic-bezier(.3,1.4,.5,1) .3s;opacity:0;scale:.6;transform-origin:left bottom}
+.js .quote.in::before{opacity:1;scale:1}
+
+/* ===== 6. Nav ===== */
+.nav{height:71px}
+.nav::before{transition:transform .4s cubic-bezier(.2,.7,.2,1),background .4s,box-shadow .4s;transform-origin:top;backdrop-filter:blur(8px) saturate(1.2)}
+.nav .wrap{transition:translate .4s cubic-bezier(.2,.7,.2,1)}
+.nav .brand{transition:scale .4s cubic-bezier(.2,.7,.2,1);transform-origin:left center}
+.nav.sm::before{transform:scaleY(.8);background:rgba(250,243,238,.8);backdrop-filter:blur(16px) saturate(1.4);box-shadow:0 8px 24px rgba(74,27,46,.1)}
+.nav.sm .wrap{translate:0 -7px}
+.nav.sm .brand{scale:.9}
+.nav.sm .menu>ul{top:calc(100% - 14px)}
+.nav{view-transition-name:site-nav}
+.ribbon{view-transition-name:proto-badge}
+
+@media (min-width:1000px){
+  .menu>ul>li>a{position:relative}
+  .menu>ul>li>a::after{content:"";position:absolute;left:9px;right:9px;bottom:3px;height:1px;background:var(--burgundy);scale:0 1;transform-origin:left;transition:scale .4s cubic-bezier(.2,.7,.2,1)}
+  .menu>ul>li:hover>a::after,.menu>ul>li>a:focus-visible::after,.menu>ul>li>a[aria-current]::after{scale:1 1}
+  .menu .sub{display:block;visibility:hidden;opacity:0;translate:0 10px;transition:opacity .28s ease,translate .28s cubic-bezier(.2,.7,.2,1),visibility 0s linear .28s}
+  .menu li:hover>.sub,.menu li:focus-within>.sub{visibility:visible;opacity:1;translate:0 0;transition-delay:0s}
+  .menu .chev{transition:transform .3s}
+  .menu li:hover>a .chev{transform:rotate(225deg) translateY(2px)}
+}
+@media (min-width:1000px) and (max-width:1200px){.menu>ul>li>a::after{left:6px;right:6px}}
+/* mobile menu slides in */
+@media (max-width:999px){
+  .js .menu>ul{opacity:0;translate:0 -14px;clip-path:inset(0 0 100% 0);transition:opacity .35s ease,translate .4s cubic-bezier(.2,.7,.2,1),clip-path .45s cubic-bezier(.2,.7,.2,1)}
+  .js .menu.shown>ul{opacity:1;translate:0 0;clip-path:inset(0 0 -20px 0)}
+  .js .menu>ul>li{opacity:0;translate:-12px 0;transition:opacity .4s ease,translate .45s cubic-bezier(.2,.7,.2,1)}
+  .js .menu.shown>ul>li{opacity:1;translate:0 0}
+  .js .menu.shown>ul>li:nth-child(1){transition-delay:.08s}.js .menu.shown>ul>li:nth-child(2){transition-delay:.12s}
+  .js .menu.shown>ul>li:nth-child(3){transition-delay:.16s}.js .menu.shown>ul>li:nth-child(4){transition-delay:.2s}
+  .js .menu.shown>ul>li:nth-child(5){transition-delay:.24s}.js .menu.shown>ul>li:nth-child(6){transition-delay:.28s}
+  .js .menu.shown>ul>li:nth-child(7){transition-delay:.32s}.js .menu.shown>ul>li:nth-child(8){transition-delay:.36s}
+}
+
+/* ===== 7. Buttons: soft sheen ===== */
+body:not(.digital) .btn,.join{position:relative;overflow:hidden;isolation:isolate;transition:background .25s,border-color .25s,translate .3s,box-shadow .3s}
+body:not(.digital) .btn::after,.join::after{content:"";position:absolute;top:0;bottom:0;left:-70%;width:45%;z-index:-1;pointer-events:none;
+  background:linear-gradient(100deg,rgba(255,255,255,0),rgba(255,255,255,.38),rgba(255,255,255,0));transform:skewX(-20deg)}
+body:not(.digital) .btn:hover::after,.join:hover::after{translate:420% 0;transition:translate .9s cubic-bezier(.2,.7,.2,1)}
+body:not(.digital) .btn:hover,.join:hover{translate:0 -1px;box-shadow:0 8px 18px rgba(74,27,46,.22)}
+.digital .btn{transition:background .25s,border-color .25s,color .25s}
+
+/* ===== 8. Moving between pages ===== */
+@view-transition{navigation:auto}
+::view-transition-old(root){animation:.28s ease both vt-out}
+::view-transition-new(root){animation:.45s ease .05s both vt-in}
+@keyframes vt-out{to{opacity:0}}
+@keyframes vt-in{from{opacity:0}}
+::view-transition-group(site-nav),::view-transition-group(proto-badge){animation-duration:.3s}
+html.leaving body{opacity:0;transition:opacity .26s ease}
+
+}/* end no-preference */
+.digital .nav::before{background:rgba(255,255,255,.97);border-bottom-color:#E2DFDA}
+@media (prefers-reduced-motion:no-preference){.digital .nav.sm::before{background:rgba(255,255,255,.88)}}

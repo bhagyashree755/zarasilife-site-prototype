@@ -1,7 +1,7 @@
-# ZarasiLife prototype v2 (not live)
+# ZarasiLife prototype v3 (not live): v2 + motion
 
 Static, clickable prototype of zarasilife.com, rebuilt to follow Shree's own reference mockup (`/workspace/zarasilife-v2-ref/reference-home.png`).
-Every page has `<meta name="robots" content="noindex">` and a "Prototype, not live" badge. v1 is untouched at `/workspace/zarasilife-prototype/`.
+Every page has `<meta name="robots" content="noindex">` and a "Prototype, not live" badge. Layout, fonts and palette are exactly v2; v3 only adds `motion.css` and `motion.js` plus a few markup hooks. v1 and v2 are untouched.
 
 ## Pages
 Home `index.html` · Shree `about.html`, `contact.html` · My Universe `life.html`, `lab.html`, `comedy.html`, `travel.html` · `purpose.html` · `digital.html` + `commerce-audit.html` (Zarasi Digital, Cal links) · Creates `creates.html`, `shop.html` · Books & Writing `library.html`, `journal.html` · `watch.html` · Sacred `spiritual.html` · `404.html`
@@ -40,3 +40,18 @@ No street address or phone; only connect@zarasilife.com and "Pune, India". No em
 ## Build / check / host
 `python3 build.py` regenerates all pages. `python3 linkcheck.py` checks internal links, anchors, noindex and the badge, and pings external URLs. `./shoot.sh <page> <name> <w> <h>` takes a headless-Chrome screenshot (needs a local server on :8766).
 Links are relative and `.nojekyll` is included, so the folder works as-is on GitHub Pages at any repo path.
+
+## v3 motion layer
+Files: `motion.css` (all animation, wrapped in `prefers-reduced-motion:no-preference`), `motion.js` (about 200 lines, vanilla, no libraries). Added hooks in `build.py`: hero words/checklist spans, hero `.bg/.glow/.motes`, quote brush SVG.
+- Load: soft page fade; hero eyebrow, headline (word by word), intro and buttons stagger in; the copper underline under "Who I Am." draws itself (SVG stroke); bookshelf eases in, portrait rises.
+- Handwritten checklist: each word is written left to right, each tick pops, then "… and a few more versions ♡"; afterwards Founder / Dreamer / Seeker / Storyteller cycle underneath (the only new words).
+- Hero: mouse parallax (bookshelf, portrait and checklist at different depths) plus a gentle scroll parallax; warm lamp glow that flickers softly; 12 dust motes (6 on phones). Loops pause when the hero is off-screen or the tab is hidden.
+- Scroll reveals: IntersectionObserver, fade-up and stagger; only elements below the fold are ever hidden, so nothing flashes.
+- Universe cards: lift and soft shadow, slow image zoom, arrow slides right, light 3D tilt (desktop pointer only).
+- AI strip: four threads draw down, a faint light travels along each, and the heading gets a one-off warm sheen. No imagery.
+- Quote: fades in, opening mark settles, ink-brush underline draws slowly.
+- Nav: shrinks and blurs on scroll (no layout shift: the bar is a fixed-height box with a scaled background), dropdowns fade and slide, animated hover underline, mobile menu slides in with staggered items (Escape, outside click and link click close it).
+- Buttons: soft diagonal sheen and 1px lift on hover.
+- Page-to-page: cross-document View Transitions (fade; nav and badge persist) where supported, otherwise a 0.25s CSS/JS fade.
+- Zarasi Digital and Commerce review: no hero animation, no particles, no glow, no tilt, no sheen. Only small reveals, hover states and the shared nav.
+- Safety: reduced-motion visitors get the static v2 page; without JS everything is visible (the `js` class is added in `<head>` and removed after 3.5s if motion.js never loads); animated properties are transform/opacity only.
