@@ -90,3 +90,18 @@
 .cover small{font-family:var(--sans);font-size:.66rem;letter-spacing:.16em;text-transform:uppercase;opacity:.85}
 .cover .rule{width:40px;height:1px;background:var(--gold-deco);margin:0 auto}
 .pricetag{font-family:var(--serif);font-size:1.6rem;color:var(--plum)}
+
+/* v4b: How to pay (UPI / bank transfer, no gateway) */
+.howpay{margin-top:18px}
+.paycols{display:grid;grid-template-columns:1fr;gap:16px}
+@media (min-width:760px){.paycols{grid-template-columns:1fr 1fr}}
+.paycol{background:#fff;border:1px solid var(--line);border-radius:14px;padding:20px 22px}
+.paycol h3{margin:2px 0 6px}
+.paycol .eyebrow{margin:0}
+.upi{display:flex;flex-wrap:wrap;gap:14px;align-items:center;margin-top:10px}
+.upi-qr{width:180px;height:180px;border:1px solid var(--line);border-radius:10px;background:#fff;padding:6px}
+.upi-id{margin:0}
+.payflow{list-style:none;padding:0;margin:18px 0 0;display:grid;grid-template-columns:1fr;gap:10px}
+@media (min-width:760px){.payflow{grid-template-columns:repeat(auto-fit,minmax(160px,1fr))}}
+.payflow li{display:flex;gap:10px;align-items:center;border:1px dashed var(--line);border-radius:12px;padding:12px 14px;background:rgba(255,255,255,.6)}
+.payflow li span{flex:none;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:var(--accent,#5B1F3A);color:#fff;font-size:.85rem}
